@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Euskaraz! — Aprende euskera desde 0</title>
+<meta name="theme-color" content="#58cc02">
+<style>
+:root{--g:#58cc02;--gd:#46a302;--r:#ff4b4b;--rd:#d63c3c;--b:#1cb0f6;--bd:#1899d6;--y:#ffc800;--yd:#e6a700;--txt:#3c3c3c;--mut:#777;--ln:#e5e5e5;--soft:#f7f7f7}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#fff}
+body{font-family:"Nunito","Varela Round","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--txt);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+#app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.top{position:sticky;top:0;background:#fff;border-bottom:2px solid var(--ln);display:flex;justify-content:space-between;align-items:center;padding:12px 18px;z-index:5}
+.logo{font-weight:900;color:var(--g);font-size:20px;letter-spacing:-.5px}
+.stats{display:flex;gap:14px}
+.stat{font-weight:800;display:flex;gap:4px;align-items:center;font-size:16px}
+.stat.fire{color:#ff9600}.stat.xp{color:var(--yd)}.stat.heart{color:var(--r)}
+.wrap{padding:16px 16px 110px}
+.goal{border:2px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:18px}
+.goal div:first-child{display:flex;justify-content:space-between;margin-bottom:8px;font-size:15px}
+.goal span{color:var(--mut);font-weight:700}
+.bar{height:14px;background:var(--ln);border-radius:10px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--g);border-radius:10px;transition:width .4s}
+.bar.gold i{background:var(--y)}
+.unit{background:var(--c);color:#fff;border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.unit small{font-weight:800;opacity:.85;font-size:12px;letter-spacing:1px}
+.unit h2{font-size:21px;font-weight:900}
+.unit p{font-size:14px;opacity:.95}
+.guide{background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.45);color:#fff;border-radius:12px;padding:8px 10px;font-weight:800;font-size:13px}
+.nodes{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0}
+.nw{position:relative;display:flex;flex-direction:column;align-items:center}
+.node{width:70px;height:64px;border-radius:50%;border:none;font-size:28px;color:#fff;background:var(--c);box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .08s}
+.node:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.node.done{background:var(--y);box-shadow:0 6px 0 var(--yd)}
+.node.lock{background:var(--ln);box-shadow:0 6px 0 #cfcfcf;color:#afafaf;cursor:default;font-size:22px}
+.node.cur{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{outline:6px solid transparent}50%{outline:6px solid rgba(88,204,2,.25)}}
+.tag{position:absolute;top:-30px;background:#fff;border:2px solid var(--ln);border-radius:10px;padding:3px 9px;font-weight:900;font-size:12px;color:var(--g);white-space:nowrap;animation:bob 1.4s infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--ln);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+.nav div{display:flex;max-width:560px;width:100%}
+.nav button{flex:1;background:none;border:none;padding:10px 0 12px;font-weight:800;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button b{font-size:24px}
+.nav button.on{color:var(--b)}
+.btn{border:none;border-radius:14px;padding:14px 18px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;font-size:15px;box-shadow:0 4px 0 var(--gd);background:var(--g);color:#fff;width:100%}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn:disabled{background:var(--ln);color:#afafaf;box-shadow:0 4px 0 #d0d0d0;cursor:default;transform:none}
+.btn.red{background:var(--r);box-shadow:0 4px 0 var(--rd)}
+.btn.blue{background:var(--b);box-shadow:0 4px 0 var(--bd)}
+.btn.ghost{background:#fff;color:var(--b);border:2px solid var(--ln);box-shadow:0 4px 0 var(--ln)}
+.btn.sm{padding:10px 12px;font-size:13px}
+.lhead{display:flex;align-items:center;gap:14px;padding:16px}
+.x{background:none;border:none;font-size:24px;color:#afafaf;font-weight:900}
+.lbody{flex:1;padding:8px 18px 190px}
+.lbody h1{font-size:23px;font-weight:900;margin:6px 0 18px}
+.bubble{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.owl{font-size:48px}
+.say{border:2px solid var(--ln);border-radius:16px;padding:12px 16px;font-size:19px;font-weight:700}
+.spk{border:none;background:var(--b);color:#fff;border-radius:10px;width:36px;height:36px;font-size:16px;box-shadow:0 3px 0 var(--bd);flex-shrink:0}
+.bigspk{display:flex;gap:16px;justify-content:center;margin:10px 0 26px}
+.bigspk button{border:none;background:var(--b);color:#fff;border-radius:22px;width:110px;height:100px;font-size:44px;box-shadow:0 6px 0 var(--bd)}
+.bigspk button.slow{width:76px;height:70px;font-size:30px;align-self:flex-end}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--ln);border-bottom-width:4px;border-radius:14px;padding:14px 16px;background:#fff;font-size:17px;font-weight:700;text-align:left;color:var(--txt)}
+.opt.sel{border-color:#84d8ff;background:#ddf4ff;color:var(--bd)}
+.opt.good{border-color:#a5ed6e;background:#d7ffb8;color:var(--gd)}
+.opt.bad{border-color:#ffb2b2;background:#ffdfe0;color:var(--rd);animation:shake .3s}
+.opt.gone{opacity:.35;pointer-events:none}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ans{min-height:110px;border-top:2px solid var(--ln);border-bottom:2px solid var(--ln);padding:8px 0;margin-bottom:26px;background:repeating-linear-gradient(#fff 0 52px,var(--ln) 52px 54px)}
+.bank{text-align:center}
+.tile{display:inline-block;border:2px solid var(--ln);border-bottom-width:4px;border-radius:12px;padding:8px 13px;margin:4px;background:#fff;font-size:17px;font-weight:700;color:var(--txt)}
+.tile.used{background:var(--ln);color:var(--ln);pointer-events:none;border-color:var(--ln)}
+.inp{width:100%;border:2px solid var(--ln);border-radius:14px;padding:14px;font-size:18px;font-family:inherit;background:var(--soft);outline:none}
+.inp:focus{border-color:var(--b);background:#fff}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .opt{text-align:center;padding:14px 8px}
+.mic{display:block;margin:14px auto;border:none;width:100%;border-radius:18px;padding:22px;font-size:20px;font-weight:900;color:var(--b);background:#fff;border:2px solid var(--ln);border-bottom-width:5px}
+.mic.on{background:var(--b);color:#fff;border-color:var(--bd);animation:mic 1s infinite}
+@keyframes mic{50%{box-shadow:0 0 0 10px rgba(28,176,246,.2)}}
+.heard{min-height:30px;text-align:center;font-size:18px;font-weight:700;color:var(--mut);margin:8px 0}
+.w-ok{color:var(--gd)}.w-ko{color:var(--rd);text-decoration:underline wavy}
+.skip{display:block;margin:10px auto;background:none;border:none;color:var(--mut);font-weight:800;font-size:14px;text-transform:uppercase}
+.foot{position:fixed;bottom:0;left:0;right:0;border-top:2px solid var(--ln);background:#fff;padding:16px 16px calc(16px + env(safe-area-inset-bottom));z-index:8}
+.foot .in{max-width:560px;margin:0 auto}
+.foot.ok{background:#d7ffb8;border-color:#d7ffb8;color:var(--gd)}
+.foot.ko{background:#ffdfe0;border-color:#ffdfe0;color:var(--rd)}
+.foot h3{font-size:21px;font-weight:900;margin-bottom:4px}
+.foot p{font-size:16px;font-weight:700;margin-bottom:12px}
+.foot .note{font-size:14px;font-weight:700;margin-bottom:12px;opacity:.85}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 22px;gap:16px}
+.big{font-size:76px}
+.center h1{font-size:28px;font-weight:900;color:var(--g)}
+.boxes{display:flex;gap:12px;width:100%}
+.box{flex:1;border:2px solid var(--c);border-radius:16px;overflow:hidden}
+.box small{display:block;background:var(--c);color:#fff;font-weight:900;font-size:12px;padding:5px;letter-spacing:.5px}
+.box b{display:block;padding:12px;font-size:22px;color:var(--c)}
+.card{border:2px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{font-size:17px;font-weight:900;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-weight:700;gap:10px}
+.row span{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{border:2px solid var(--ln);border-radius:14px;padding:12px;text-align:center}
+.mini b{display:block;font-size:24px}
+.mini small{color:var(--mut);font-weight:700}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:2px solid var(--ln);border-radius:10px;background:#fff;padding:8px;font-weight:800;color:var(--mut)}
+.seg button.on{border-color:var(--b);color:var(--b);background:#ddf4ff}
+.sw{border:2px solid var(--ln);border-radius:20px;background:var(--ln);width:52px;height:30px;position:relative;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--g);border-color:var(--g)}.sw.on::after{left:24px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:#fff;border-radius:20px 20px 0 0;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:22px;font-weight:900;margin-bottom:10px}
+.tip{background:#ddf4ff;border-radius:14px;padding:14px;margin-bottom:14px;line-height:1.5;font-size:15px}
+.voc{width:100%;border-collapse:collapse;margin-bottom:14px}
+.voc td{padding:8px 4px;border-bottom:1px solid var(--ln);font-size:15px}
+.voc td:first-child{font-weight:800;color:var(--bd)}
+.muted{color:var(--mut);font-size:14px;font-weight:600}
+.chat{display:flex;flex-direction:column;gap:10px;padding:6px 16px 260px}
+.msg{max-width:82%;padding:11px 14px;border-radius:16px;font-size:17px;font-weight:700;line-height:1.35}
+.msg.bot{align-self:flex-start;background:var(--soft);border:2px solid var(--ln);border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:#ddf4ff;color:var(--bd);border-bottom-right-radius:4px}
+.msg.me.ok{background:#d7ffb8;color:var(--gd)}.msg.me.ko{background:#ffdfe0;color:var(--rd)}
+.msg small{display:block;font-size:13px;font-weight:700;opacity:.75;margin-top:4px}
+.msg .tr{background:none;border:none;color:var(--b);font-weight:800;font-size:13px;padding:4px 0 0;display:block}
+.talkunit{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.talkunit .ic{font-size:30px}
+.banner{background:#fff5d6;border:2px solid #ffe08a;border-radius:14px;padding:12px;font-size:14px;font-weight:700;margin-bottom:14px;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ================== CONTENIDO ================== */
+const DAYS_RE="(astelehena|asteartea|asteazkena|osteguna|ostirala|larunbata|igandea)";
+const UNITS=[
+{eu:"Agurrak",es:"Saludos básicos",icon:"👋",
+tip:"El euskera se pronuncia casi como se escribe. Ojo con: <b>tx</b> = «ch» (txakurra), <b>tz</b> = «ts», <b>z</b> = una «s» suave, <b>s</b> = una «s» más silbante, <b>x</b> = «sh», <b>j</b> = «y» o «j» según la zona, y la <b>h</b> es muda casi siempre.",
+words:[["kaixo","hola"],["agur","adiós"],["egun on","buenos días"],["arratsalde on","buenas tardes"],["gabon","buenas noches"],["eskerrik asko","gracias"],["mesedez","por favor"],["bai","sí"],["ez","no"],["ondo","bien"],["zer moduz","¿qué tal?"],["ongi etorri","bienvenido"]],
+sent:[["Kaixo, zer moduz?","Hola, ¿qué tal?"],["Ondo, eskerrik asko","Bien, gracias"],["Egun on, Ane","Buenos días, Ane"],["Agur, gabon","Adiós, buenas noches"],["Bai, mesedez","Sí, por favor"],["Ez, eskerrik asko","No, gracias"]],
+talk:[{q:"Kaixo! Zer moduz?",es:"¡Hola! ¿Qué tal?",hint:"Bien, gracias",ex:["ondo eskerrik asko","oso ondo eskerrik asko","ondo"]},{q:"Egun on!",es:"¡Buenos días!",hint:"Devuelve el saludo",ex:["egun on","kaixo egun on"]},{q:"Kafe bat nahi duzu?",es:"¿Quieres un café?",hint:"Sí, por favor / No, gracias",ex:["bai mesedez","ez eskerrik asko"]},{q:"Agur, gabon!",es:"¡Adiós, buenas noches!",hint:"Despídete",ex:["agur","gabon","agur gabon"]}]},
+{eu:"Aurkezpenak",es:"Presentarse",icon:"🙋",
+tip:"En euskera el verbo suele ir <b>al final</b>: «Ni Ane naiz» = literalmente «Yo Ane soy». El sufijo <b>-koa</b> indica origen: Bilbo → <b>Bilbokoa</b> naiz = soy de Bilbao.",
+words:[["ni","yo"],["zu","tú"],["izena","nombre"],["nire","mi"],["zure","tu (posesivo)"],["ikaslea","estudiante"],["irakaslea","profesor"],["laguna","amigo"],["euskara","euskera"],["ikasi","aprender"]],
+sent:[["Ni Ane naiz","Yo soy Ane"],["Zein da zure izena?","¿Cuál es tu nombre?"],["Nire izena Jon da","Mi nombre es Jon"],["Nongoa zara?","¿De dónde eres?"],["Bilbokoa naiz","Soy de Bilbao"],["Ikaslea naiz","Soy estudiante"],["Euskara ikasten ari naiz","Estoy aprendiendo euskera"]],
+talk:[{q:"Zein da zure izena?",es:"¿Cuál es tu nombre?",hint:"Nire izena ... da / ... naiz",re:"(nire izena \\S+ da|\\S+ naiz)",ex:["nire izena ane da"]},{q:"Nongoa zara?",es:"¿De dónde eres?",hint:"Soy de (lugar): ...koa naiz",re:"\\S+(k|g)oa naiz",ex:["bilbokoa naiz"]},{q:"Ikaslea zara?",es:"¿Eres estudiante?",hint:"Sí, soy estudiante",ex:["bai ikaslea naiz","ez ez naiz ikaslea"]},{q:"Euskara ikasten ari zara?",es:"¿Estás aprendiendo euskera?",hint:"Sí, estoy aprendiendo euskera",ex:["bai euskara ikasten ari naiz","bai"]}]},
+{eu:"Zenbakiak",es:"Números",icon:"🔢",
+tip:"<b>Bat</b> (uno) va <b>detrás</b> del sustantivo: «kafe bat» = un café. El resto de números van <b>delante</b>: «bi kafe» = dos cafés. Con números no se pone el artículo -a. 11 = hamaika, 12 = hamabi.",
+words:[["bat","uno"],["bi","dos"],["hiru","tres"],["lau","cuatro"],["bost","cinco"],["sei","seis"],["zazpi","siete"],["zortzi","ocho"],["bederatzi","nueve"],["hamar","diez"],["hogei","veinte"],["urte","año"]],
+sent:[["Kafe bat, mesedez","Un café, por favor"],["Bi ur, mesedez","Dos aguas, por favor"],["Zenbat urte dituzu?","¿Cuántos años tienes?"],["Hogei urte ditut","Tengo veinte años"],["Hiru lagun ditut","Tengo tres amigos"],["Bost euro dira","Son cinco euros"]],
+talk:[{q:"Zenbat urte dituzu?",es:"¿Cuántos años tienes?",hint:"Tengo X años: ... urte ditut",re:"urte ditut",ex:["hogei urte ditut"]},{q:"Zenbat dira bi eta bi?",es:"¿Cuánto son dos y dos?",hint:"Cuatro",ex:["lau","lau dira"]},{q:"Zenbat dira hiru eta bost?",es:"¿Cuánto son tres y cinco?",hint:"Ocho",ex:["zortzi","zortzi dira"]},{q:"Zenbat dira bost eta bost?",es:"¿Cuánto son cinco y cinco?",hint:"Diez",ex:["hamar","hamar dira"]}]},
+{eu:"Familia",es:"La familia",icon:"👨‍👩‍👧",
+tip:"El euskera <b>no tiene género gramatical</b>: no hay «el/la». El artículo es el sufijo <b>-a</b>: ama (madre), aita (padre). «<b>Hau</b>» = esto/este/esta. «<b>Nire</b>» = mi.",
+words:[["ama","madre"],["aita","padre"],["amona","abuela"],["aitona","abuelo"],["semea","hijo"],["alaba","hija"],["familia","familia"],["hau","esto / este"],["handia","grande"],["txikia","pequeño"]],
+sent:[["Hau nire ama da","Esta es mi madre"],["Nire aita irakaslea da","Mi padre es profesor"],["Nire amona etxean dago","Mi abuela está en casa"],["Zure familia handia da","Tu familia es grande"],["Hau nire alaba da","Esta es mi hija"],["Aitona eta amona","El abuelo y la abuela"]],
+talk:[{q:"Nor da hau? 👵",es:"¿Quién es esta?",hint:"Es mi abuela",ex:["nire amona da","hau nire amona da","amona"]},{q:"Nor da hau? 👨",es:"¿Quién es este?",hint:"Es mi padre",ex:["nire aita da","hau nire aita da","aita"]},{q:"Zure familia handia da?",es:"¿Tu familia es grande?",hint:"Sí, es grande / No, es pequeña",ex:["bai handia da","ez txikia da","bai nire familia handia da"]}]},
+{eu:"Koloreak",es:"Colores",icon:"🎨",
+tip:"El adjetivo va <b>detrás</b> del sustantivo y el artículo <b>-a</b> se pega al final de todo el grupo: sagar + gorri + a = <b>sagar gorria</b> (la manzana roja).",
+words:[["gorria","rojo"],["urdina","azul"],["berdea","verde"],["horia","amarillo"],["zuria","blanco"],["beltza","negro"],["laranja","naranja"],["morea","morado"],["marroia","marrón"],["kolorea","color"]],
+sent:[["Sagar gorria","La manzana roja"],["Etxea zuria da","La casa es blanca"],["Itsasoa urdina da","El mar es azul"],["Katua beltza da","El gato es negro"],["Mendia berdea da","El monte es verde"],["Zer kolore da?","¿Qué color es?"]],
+talk:[{q:"Zer kolore da itsasoa?",es:"¿De qué color es el mar?",hint:"Azul",ex:["urdina","urdina da","itsasoa urdina da"]},{q:"Zer kolore da elurra?",es:"¿De qué color es la nieve?",hint:"Blanca",ex:["zuria","zuria da","elurra zuria da"]},{q:"Zer kolore da belarra?",es:"¿De qué color es la hierba?",hint:"Verde",ex:["berdea","berdea da","belarra berdea da"]},{q:"Zein da zure kolore gogokoena?",es:"¿Cuál es tu color favorito?",hint:"Di un color: gorria, urdina…",re:"(gorri|urdin|berde|hori|zuri|beltz|laranja|more|marroi)"}]},
+{eu:"Janaria",es:"Comida y bebida",icon:"🍞",
+tip:"«<b>Nahi dut</b>» = quiero. En frases negativas se usa el sufijo partitivo <b>-rik</b>: «Ez dut esne<b>rik</b> nahi» = no quiero leche.",
+words:[["ura","agua"],["ogia","pan"],["esnea","leche"],["sagarra","manzana"],["kafea","café"],["ardoa","vino"],["garagardoa","cerveza"],["haragia","carne"],["arraina","pescado"],["gazta","queso"],["jan","comer"],["edan","beber"]],
+sent:[["Ura nahi dut","Quiero agua"],["Kafe hutsa, mesedez","Café solo, por favor"],["Ogia eta gazta","Pan y queso"],["Garagardo bat nahi dut","Quiero una cerveza"],["Ez dut esnerik nahi","No quiero leche"],["Arraina jaten dut","Como pescado"]],
+talk:[{q:"Kaixo! Zer nahi duzu?",es:"¡Hola! ¿Qué quieres?",hint:"Quiero ...: ... nahi dut",re:"nahi dut",ex:["kafe bat nahi dut"]},{q:"Kafea edo garagardoa?",es:"¿Café o cerveza?",hint:"Elige uno + por favor",re:"(kafe|garagardo)",ex:["kafea mesedez"]},{q:"Esnea nahi duzu?",es:"¿Quieres leche?",hint:"No, no quiero leche",ex:["ez ez dut esnerik nahi","ez eskerrik asko","bai mesedez"]}]},
+{eu:"Izan aditza",es:"El verbo ser",icon:"🧩",
+tip:"Verbo <b>izan</b> (ser): ni <b>naiz</b>, zu <b>zara</b>, hura <b>da</b>, gu <b>gara</b>, zuek <b>zarete</b>, haiek <b>dira</b>. En plural, el artículo pasa de -a a <b>-ak</b>: laguna → lagunak.",
+words:[["naiz","soy"],["zara","eres"],["da","es"],["gara","somos"],["zarete","sois"],["dira","son"],["gu","nosotros"],["zuek","vosotros"],["hura","él / ella"],["haiek","ellos"]],
+sent:[["Gu lagunak gara","Nosotros somos amigos"],["Haiek ikasleak dira","Ellos son estudiantes"],["Zuek irakasleak zarete","Vosotros sois profesores"],["Hura nire laguna da","Él es mi amigo"],["Zu Ane zara","Tú eres Ane"],["Ni ez naiz irakaslea","Yo no soy profesor"]],
+talk:[{q:"Lagunak zarete?",es:"¿Sois amigos?",hint:"Sí, somos amigos",ex:["bai lagunak gara"]},{q:"Zu irakaslea zara?",es:"¿Tú eres profesor?",hint:"No, no soy profesor",ex:["ez ni ez naiz irakaslea","ez ez naiz irakaslea","bai irakaslea naiz"]},{q:"Haiek ikasleak dira?",es:"¿Ellos son estudiantes?",hint:"Sí, son estudiantes",ex:["bai ikasleak dira","bai haiek ikasleak dira"]}]},
+{eu:"Asteko egunak",es:"Días de la semana",icon:"📅",
+tip:"Los días se escriben en minúscula. «<b>-ean</b>» indica cuándo: larunbat<b>ean</b> = el sábado. <b>Gaur</b> = hoy, <b>bihar</b> = mañana, <b>atzo</b> = ayer.",
+words:[["astelehena","lunes"],["asteartea","martes"],["asteazkena","miércoles"],["osteguna","jueves"],["ostirala","viernes"],["larunbata","sábado"],["igandea","domingo"],["gaur","hoy"],["bihar","mañana"],["atzo","ayer"]],
+sent:[["Gaur astelehena da","Hoy es lunes"],["Bihar ostirala da","Mañana es viernes"],["Atzo igandea zen","Ayer era domingo"],["Larunbatean mendira noa","El sábado voy al monte"],["Ostegunean lan egiten dut","El jueves trabajo"]],
+talk:[{q:"Zer egun da gaur?",es:"¿Qué día es hoy?",hint:"Gaur ... da",re:DAYS_RE},{q:"Eta bihar?",es:"¿Y mañana?",hint:"Bihar ... da",re:DAYS_RE},{q:"Zer egiten duzu larunbatean?",es:"¿Qué haces el sábado?",hint:"El sábado voy al monte",re:"(noa|lan egiten dut)",ex:["larunbatean mendira noa"]}]},
+{eu:"Galderak",es:"Preguntas",icon:"❓",
+tip:"La palabra interrogativa va al principio y el verbo justo detrás: «<b>Non dago</b> komuna?» = ¿Dónde está el baño?",
+words:[["zer","qué"],["nor","quién"],["non","dónde"],["noiz","cuándo"],["zergatik","por qué"],["nola","cómo"],["zenbat","cuánto"],["zein","cuál"]],
+sent:[["Non dago komuna?","¿Dónde está el baño?"],["Zer da hau?","¿Qué es esto?"],["Nor da hura?","¿Quién es él?"],["Nola zaude?","¿Cómo estás?"],["Zenbat da?","¿Cuánto es?"],["Noiz zatoz?","¿Cuándo vienes?"]],
+talk:[{q:"Nola zaude?",es:"¿Cómo estás?",hint:"Estoy bien",ex:["ondo nago","oso ondo nago","ondo"]},{q:"Non dago komuna?",es:"¿Dónde está el baño?",hint:"Está ahí: hor dago",ex:["hor dago","han dago","komuna hor dago"]},{q:"Zer da hau? ☕",es:"¿Qué es esto?",hint:"Es un café",ex:["kafea da","kafe bat da","kafea"]}]},
+{eu:"Tokiak eta animaliak",es:"Lugares y animales",icon:"⛰️",
+tip:"Sufijos de lugar: <b>-ra</b> = a (dirección): mendi<b>ra</b> = al monte. <b>-n</b> = en: etxea<b>n</b> = en casa, hondartza<b>n</b> = en la playa.",
+words:[["txakurra","perro"],["katua","gato"],["zaldia","caballo"],["behia","vaca"],["ardia","oveja"],["etxea","casa"],["mendia","monte"],["itsasoa","mar"],["hondartza","playa"],["hiria","ciudad"],["herria","pueblo"],["kalea","calle"]],
+sent:[["Txakurra handia da","El perro es grande"],["Etxera noa","Voy a casa"],["Mendira noa","Voy al monte"],["Hondartzan nago","Estoy en la playa"],["Katua etxean dago","El gato está en casa"],["Behiak mendian daude","Las vacas están en el monte"]],
+talk:[{q:"Nora zoaz?",es:"¿A dónde vas?",hint:"Voy a casa / al monte: ...ra noa",re:"\\S+ra noa",ex:["etxera noa"]},{q:"Non zaude?",es:"¿Dónde estás?",hint:"Estoy en casa: ...n nago",re:"\\S+n nago",ex:["etxean nago"]},{q:"Zer da hau? 🐶",es:"¿Qué es esto?",hint:"Es un perro",ex:["txakurra da","txakur bat da","txakurra"]}]},
+{eu:"Eguraldia",es:"El tiempo",icon:"🌦️",
+tip:"Para el tiempo se usa mucho <b>egin</b> (hacer): «Hotz <b>egiten du</b>» = hace frío. Para la lluvia: «Euria <b>ari du</b>» = está lloviendo.",
+words:[["eguraldia","el tiempo"],["eguzkia","sol"],["euria","lluvia"],["elurra","nieve"],["haizea","viento"],["hodeia","nube"],["hotza","frío"],["beroa","calor"]],
+sent:[["Euria ari du","Está lloviendo"],["Eguzkia dago","Hace sol"],["Hotz egiten du","Hace frío"],["Bero egiten du","Hace calor"],["Gaur elurra ari du","Hoy está nevando"],["Zer eguraldi dago?","¿Qué tiempo hace?"],["Haize handia dago","Hace mucho viento"]],
+talk:[{q:"Zer eguraldi dago gaur?",es:"¿Qué tiempo hace hoy?",hint:"Llueve / Hace sol / Hace frío",re:"(euria|eguzki|hotz|bero|elurra|haize)",ex:["euria ari du"]},{q:"Hotz egiten du?",es:"¿Hace frío?",hint:"Sí, hace frío / No, hace calor",ex:["bai hotz egiten du","ez bero egiten du"]}]},
+{eu:"Gorputza",es:"El cuerpo",icon:"🖐️",
+tip:"Para decir que algo duele se usa <b>mina</b> (dolor) con <b>-ko</b>: «Buru<b>ko</b> mina dut» = me duele la cabeza (lit. tengo dolor de cabeza).",
+words:[["burua","cabeza"],["eskua","mano"],["begia","ojo"],["ahoa","boca"],["sudurra","nariz"],["belarria","oreja"],["hanka","pierna"],["oina","pie"],["ilea","pelo"],["bihotza","corazón"]],
+sent:[["Buruko mina dut","Me duele la cabeza"],["Begi urdinak ditut","Tengo los ojos azules"],["Ile beltza du","Tiene el pelo negro"],["Bi esku ditut","Tengo dos manos"],["Hankako mina dut","Me duele la pierna"]],
+talk:[{q:"Zer kolore dira zure begiak?",es:"¿De qué color son tus ojos?",hint:"Begi marroiak ditut",re:"(marroi|urdin|berde|beltz)",ex:["begi marroiak ditut"]},{q:"Zer duzu?",es:"¿Qué te pasa?",hint:"Me duele la cabeza",ex:["buruko mina dut"]}]},
+{eu:"Arropa",es:"La ropa",icon:"👕",
+tip:"<b>Jantzi</b> = ponerse / vestir. «<b>Daukat</b>» = tengo (lo llevo / lo poseo). La <b>txapela</b> es la boina vasca de toda la vida.",
+words:[["alkandora","camisa"],["galtzak","pantalones"],["zapatak","zapatos"],["jertsea","jersey"],["txapela","boina"],["soinekoa","vestido"],["gona","falda"],["berokia","abrigo"],["kamiseta","camiseta"],["galtzerdiak","calcetines"]],
+sent:[["Txapela beltza daukat","Tengo una boina negra"],["Berokia jantzi","Ponte el abrigo"],["Zapata berriak ditut","Tengo zapatos nuevos"],["Kamiseta gorria nahi dut","Quiero una camiseta roja"],["Galtza urdinak","Los pantalones azules"]],
+talk:[{q:"Dendan zaude. Zer nahi duzu?",es:"Estás en la tienda. ¿Qué quieres?",hint:"Quiero una camiseta roja",re:"nahi dut",ex:["kamiseta gorria nahi dut"]},{q:"Hotz egiten du. Zer jantziko duzu?",es:"Hace frío. ¿Qué te vas a poner?",hint:"El abrigo: berokia",re:"(berokia|jertsea|txapela)"}]},
+{eu:"Ordua",es:"La hora",icon:"🕐",
+tip:"«Zer ordu da?» = ¿qué hora es? La una: <b>ordu bata da</b>. Las demás en plural: <b>ordu biak dira</b>, <b>hirurak dira</b>… «y media» = <b>eta erdiak</b>.",
+words:[["ordua","hora"],["minutua","minuto"],["goiza","mañana (parte del día)"],["arratsaldea","tarde"],["gaua","noche"],["eguerdia","mediodía"],["orain","ahora"],["goiz","temprano"],["berandu","tarde (adv.)"]],
+sent:[["Zer ordu da?","¿Qué hora es?"],["Ordu bata da","Es la una"],["Ordu biak dira","Son las dos"],["Hirurak eta erdiak dira","Son las tres y media"],["Goizean lan egiten dut","Trabajo por la mañana"],["Berandu nator","Llego tarde"]],
+talk:[{q:"Zer ordu da?",es:"¿Qué hora es?",hint:"Ordu bata da / Ordu biak dira / Hirurak dira",re:"(ordu bata|ordu biak|hirurak|laurak|bostak|seiak|zazpiak|zortziak|bederatziak|hamarrak|hamaikak|hamabiak)"},{q:"Goizean edo arratsaldean lan egiten duzu?",es:"¿Trabajas por la mañana o por la tarde?",hint:"Goizean lan egiten dut",re:"(goizean|arratsaldean|gauean)"}]},
+{eu:"Etxea",es:"La casa",icon:"🏠",
+tip:"<b>-n</b> indica dónde: sukaldea → sukalde<b>an</b> = en la cocina, mahaia → mahai<b>an</b> = en la mesa. <b>Ditu</b> = tiene (cosas en plural).",
+words:[["logela","habitación"],["sukaldea","cocina"],["egongela","salón"],["komuna","baño"],["atea","puerta"],["leihoa","ventana"],["mahaia","mesa"],["aulkia","silla"],["ohea","cama"],["giltza","llave"]],
+sent:[["Sukaldean nago","Estoy en la cocina"],["Atea ireki, mesedez","Abre la puerta, por favor"],["Ohea handia da","La cama es grande"],["Giltza mahaian dago","La llave está en la mesa"],["Etxeak hiru logela ditu","La casa tiene tres habitaciones"]],
+talk:[{q:"Non zaude?",es:"¿Dónde estás?",hint:"Estoy en la cocina",re:"(sukaldean|logelan|egongelan|komunean|etxean)",ex:["sukaldean nago"]},{q:"Non dago giltza?",es:"¿Dónde está la llave?",hint:"En la mesa",ex:["mahaian dago","giltza mahaian dago","mahaian"]}]},
+{eu:"Lanbideak",es:"Profesiones",icon:"💼",
+tip:"«Zertan egiten duzu lan?» = ¿en qué trabajas? Respuesta sencilla: profesión + <b>naiz</b>: «Sukaldaria naiz». «Lan egiten dut» = trabajo.",
+words:[["medikua","médico"],["erizaina","enfermero"],["sukaldaria","cocinero"],["gidaria","conductor"],["saltzailea","vendedor"],["ingeniaria","ingeniero"],["nekazaria","agricultor"],["langilea","trabajador"],["lana","trabajo"],["lantegia","fábrica"]],
+sent:[["Zertan egiten duzu lan?","¿En qué trabajas?"],["Ni sukaldaria naiz","Yo soy cocinero"],["Ospitalean lan egiten dut","Trabajo en el hospital"],["Nire ama medikua da","Mi madre es médica"],["Lantegi batean lan egiten dut","Trabajo en una fábrica"]],
+talk:[{q:"Zertan egiten duzu lan?",es:"¿En qué trabajas?",hint:"Soy ...: ... naiz",re:"(naiz|lan egiten dut)",ex:["ingeniaria naiz"]},{q:"Lan asko duzu?",es:"¿Tienes mucho trabajo?",hint:"Sí, mucho: bai, asko",ex:["bai asko","bai lan asko dut","ez ez asko"]}]},
+{eu:"Aditzak",es:"Verbos útiles",icon:"🗣️",
+tip:"Presente habitual: verbo + <b>-tzen / -ten</b> + dut: entzun → entzu<b>ten</b> dut (escucho), ulertu → uler<b>tzen</b> dut (entiendo). Muy útil: «<b>Ez dut ulertzen</b>».",
+words:[["joan","ir"],["etorri","venir"],["ikusi","ver"],["entzun","escuchar"],["irakurri","leer"],["idatzi","escribir"],["hitz egin","hablar"],["lo egin","dormir"],["ulertu","entender"],["pixka bat","un poco"]],
+sent:[["Ez dut ulertzen","No entiendo"],["Euskaraz hitz egiten dut","Hablo en euskera"],["Liburu bat irakurtzen ari naiz","Estoy leyendo un libro"],["Musika entzuten dut","Escucho música"],["Polikiago, mesedez","Más despacio, por favor"],["Errepikatu, mesedez","Repite, por favor"]],
+talk:[{q:"Euskaraz hitz egiten duzu?",es:"¿Hablas euskera?",hint:"Sí, un poco: bai, pixka bat",ex:["bai pixka bat","pixka bat","bai euskaraz hitz egiten dut"]},{q:"Ulertzen duzu?",es:"¿Entiendes?",hint:"Sí, entiendo / No entiendo",ex:["bai ulertzen dut","ez dut ulertzen"]},{q:"Musika entzuten duzu?",es:"¿Escuchas música?",hint:"Sí, escucho música",ex:["bai musika entzuten dut"]}]},
+{eu:"Erosketak",es:"De compras",icon:"🛒",
+tip:"«<b>Zenbat balio du?</b>» = ¿cuánto vale? <b>-rekin</b> = con: txartela<b>rekin</b> = con tarjeta. <b>-z</b> = por/en: eskudiru<b>z</b> = en efectivo.",
+words:[["denda","tienda"],["dirua","dinero"],["merkea","barato"],["garestia","caro"],["prezioa","precio"],["poltsa","bolsa"],["txartela","tarjeta"],["eskudirua","efectivo"],["erosi","comprar"],["ordaindu","pagar"]],
+sent:[["Zenbat balio du?","¿Cuánto vale?"],["Oso garestia da","Es muy caro"],["Txartelarekin ordaindu daiteke?","¿Se puede pagar con tarjeta?"],["Poltsa bat, mesedez","Una bolsa, por favor"],["Hau erosiko dut","Me llevo esto"]],
+talk:[{q:"Kaixo, zer nahi duzu?",es:"Hola, ¿qué quieres?",hint:"Pide algo: ... nahi dut",re:"(nahi dut|mesedez)",ex:["ogia nahi dut"]},{q:"Txartelarekin edo eskudiruz?",es:"¿Con tarjeta o en efectivo?",hint:"Con tarjeta",ex:["txartelarekin","eskudiruz","txartelarekin mesedez"]},{q:"Poltsa nahi duzu?",es:"¿Quieres bolsa?",hint:"No, gracias",ex:["ez eskerrik asko","bai mesedez"]}]},
+{eu:"Garraioa",es:"Transporte",icon:"🚆",
+tip:"Para el medio de transporte se usa <b>-z</b>: auto<b>z</b> = en coche, tren<b>ez</b> = en tren, autobus<b>ez</b> = en autobús. A pie = <b>oinez</b>.",
+words:[["autoa","coche"],["autobusa","autobús"],["trena","tren"],["hegazkina","avión"],["bizikleta","bicicleta"],["motoa","moto"],["geltokia","estación"],["aireportua","aeropuerto"],["bidaia","viaje"],["oinez","a pie"]],
+sent:[["Autobusez noa lanera","Voy al trabajo en autobús"],["Non dago tren geltokia?","¿Dónde está la estación de tren?"],["Oinez noa","Voy a pie"],["Trena berandu dator","El tren viene tarde"],["Bidaia ona izan!","¡Buen viaje!"]],
+talk:[{q:"Nola zoaz lanera?",es:"¿Cómo vas al trabajo?",hint:"En coche: autoz noa",re:"(autoz|autobusez|trenez|oinez|bizikletaz|motoz)"},{q:"Bidaia ona izan!",es:"¡Buen viaje!",hint:"Gracias",ex:["eskerrik asko","eskerrik asko agur"]}]},
+{eu:"Sentimenduak",es:"Sentimientos",icon:"😊",
+tip:"Estados con <b>nago</b> (estoy): pozik nago, nekatuta nago. Hambre y sed con <b>naiz</b>: gose naiz, egarri naiz. «<b>Gustatzen zait</b>» = me gusta.",
+words:[["pozik","contento"],["triste","triste"],["nekatuta","cansado"],["haserre","enfadado"],["gose","hambre"],["egarri","sed"],["lasai","tranquilo"],["urduri","nervioso"],["maite","querer (amar)"]],
+sent:[["Pozik nago","Estoy contento"],["Nekatuta nago","Estoy cansado"],["Gose naiz","Tengo hambre"],["Egarri naiz","Tengo sed"],["Maite zaitut","Te quiero"],["Musika gustatzen zait","Me gusta la música"]],
+talk:[{q:"Nola zaude gaur?",es:"¿Cómo estás hoy?",hint:"Estoy contento / cansado",re:"(pozik|nekatuta|ondo|triste|lasai|urduri|haserre)",ex:["pozik nago"]},{q:"Gose zara?",es:"¿Tienes hambre?",hint:"Sí, tengo hambre",ex:["bai gose naiz","ez ez naiz gose"]}]},
+{eu:"Urtaroak",es:"Estaciones y meses",icon:"🍂",
+tip:"<b>-an / -ean</b> = en (tiempo): negu<b>an</b> = en invierno, maiatz<b>ean</b> = en mayo. Felicitaciones: <b>Zorionak!</b> (¡felicidades!), <b>Eguberri on!</b>, <b>Urte berri on!</b>",
+words:[["udaberria","primavera"],["uda","verano"],["udazkena","otoño"],["negua","invierno"],["urtarrila","enero"],["otsaila","febrero"],["martxoa","marzo"],["apirila","abril"],["maiatza","mayo"],["ekaina","junio"],["uztaila","julio"],["abuztua","agosto"],["iraila","septiembre"],["urria","octubre"],["azaroa","noviembre"],["abendua","diciembre"]],
+sent:[["Neguan hotz egiten du","En invierno hace frío"],["Udan hondartzara goaz","En verano vamos a la playa"],["Nire urtebetetzea maiatzean da","Mi cumpleaños es en mayo"],["Zorionak!","¡Felicidades!"],["Eguberri on!","¡Feliz Navidad!"],["Urte berri on!","¡Feliz año nuevo!"]],
+talk:[{q:"Noiz da zure urtebetetzea?",es:"¿Cuándo es tu cumpleaños?",hint:"En mayo: maiatzean",re:"(urtarril|otsail|martxo|apiril|maiatz|ekain|uztail|abuztu|irail|urri|azaro|abendu)"},{q:"Zein urtaro gustatzen zaizu?",es:"¿Qué estación te gusta?",hint:"El verano: uda",re:"(udaberri|uda|udazken|negu)"},{q:"Urte berri on!",es:"¡Feliz año nuevo!",hint:"Devuélvelo o di «igualmente»: berdin",ex:["urte berri on","berdin"]}]}
+];
+const COLORS=["#58cc02","#1cb0f6","#ce82ff","#ff9600","#ff4b4b","#2b70c9","#00b8a9","#a560e8","#e5a000","#3a9b2b"];
+UNITS.forEach((u,i)=>u.color=COLORS[i%COLORS.length]);
+const LPU=3, MAXH=5, REGEN=20*60*1000, KEY="euskaraz_v1";
+const PRAISE=["Oso ondo!","Primeran!","Ederki!","Bikain!"];
+const NUM={0:"zero",1:"bat",2:"bi",3:"hiru",4:"lau",5:"bost",6:"sei",7:"zazpi",8:"zortzi",9:"bederatzi",10:"hamar",11:"hamaika",12:"hamabi",20:"hogei"};
+
+/* ================== ESTADO LOCAL ================== */
+const DEF={xp:0,streak:0,lastDay:null,hearts:MAXH,heartTs:Date.now(),done:{},words:{},daily:{},goal:30,sound:true,voice:true,approx:true,micOffUntil:0,talkDone:{}};
+let S=load(), L=null, T=null, AC=null;
+function load(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return JSON.parse(JSON.stringify(DEF))}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ================== UTILIDADES ================== */
+const app=document.getElementById("app");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[¿?¡!.,;:"'()]/g,"").replace(/\s+/g," ").trim();
+const normV=s=>norm(s).replace(/\b\d+\b/g,d=>NUM[d]||d);
+const toks=s=>s.replace(/[¿?¡!.,;:]/g,"").split(/\s+/).filter(Boolean);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dk=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const today=()=>dk(Date.now()), yesterday=()=>dk(Date.now()-864e5);
+function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+const ALLW=UNITS.flatMap((u,ui)=>u.words.map(([eu,es])=>({eu,es,ui})));
+const ALLS=UNITS.flatMap((u,ui)=>u.sent.map(([eu,es])=>({eu,es,ui})));
+
+function regen(){
+  if(S.hearts>=MAXH){S.heartTs=Date.now();return}
+  const n=Math.floor((Date.now()-S.heartTs)/REGEN);
+  if(n>0){S.hearts=Math.min(MAXH,S.hearts+n);S.heartTs+=n*REGEN;if(S.hearts>=MAXH)S.heartTs=Date.now();save()}
+}
+function fixStreak(){if(S.lastDay!==today()&&S.lastDay!==yesterday()&&S.streak){S.streak=0;save()}}
+function nextHeartMin(){return Math.max(1,Math.ceil((REGEN-(Date.now()-S.heartTs))/60000))}
+function addXP(xp){S.xp+=xp;const t=today();S.daily[t]=(S.daily[t]||0)+xp;if(S.lastDay!==t){S.streak=S.lastDay===yesterday()?S.streak+1:1;S.lastDay=t}save()}
+
+/* ================== VOZ: la app habla ================== */
+let EUV=null, ESV=null;
+function loadVoices(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices();EUV=vs.find(v=>/^eu/i.test(v.lang))||null;ESV=vs.find(v=>/^es[-_]ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+const ttsOK=()=>!!(window.speechSynthesis&&(EUV||(S.approx&&ESV)));
+const canTTS=()=>S.sound&&ttsOK();
+// si no hay voz vasca, adapta la ortografía para que una voz en castellano suene parecido
+function approx(t){return t.toLowerCase().replace(/tx/g,"ch").replace(/tz/g,"ts").replace(/x/g,"ch").replace(/z/g,"s").replace(/j/g,"y").replace(/g([ei])/g,"gu$1")}
+function speak(t,rate){
+  if(!canTTS())return Promise.resolve();
+  return new Promise(r=>{try{speechSynthesis.cancel();const v=EUV||ESV,u=new SpeechSynthesisUtterance(EUV?t:approx(t));u.voice=v;u.lang=v.lang;u.rate=rate||.9;u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,8000)}catch(e){r()}});
+}
+const spk=t=>ttsOK()?`<button class="spk" onclick='speak(${esc(JSON.stringify(t))})'>🔊</button>`:"";
+function beep(ok){
+  if(!S.sound)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const c=AC,t0=c.currentTime;
+  (ok?[660,880]:[220,165]).forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=t0+i*.11;o.type=ok?"sine":"square";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(ok?.18:.05,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.2)})}catch(e){}
+}
+
+/* ================== VOZ: tú hablas ================== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let REC=null;
+const micOK=()=>!!SR;
+const canMic=()=>micOK()&&S.voice&&Date.now()>S.micOffUntil;
+const MICERR={"not-allowed":"No tengo permiso para usar el micrófono. Permítelo en el navegador (icono del candado junto a la dirección).","service-not-allowed":"El navegador no deja usar el reconocimiento de voz aquí. Abre el archivo con Chrome o Edge.","network":"El reconocimiento de voz necesita conexión a internet.","no-speech":"No te he oído. Pulsa y habla un poco más alto.","stopped":"No te he oído. Pulsa, habla y luego pulsa otra vez para terminar.","audio-capture":"No encuentro ningún micrófono.","language-not-supported":"Este navegador no reconoce euskera hablado. Prueba con Chrome o Edge.","no-start":"El micrófono no ha arrancado. Este navegador o visor no permite reconocer la voz: abre el archivo con Chrome o Edge.","start-failed":"No he podido encender el micrófono. Inténtalo otra vez.","timeout":"No te he oído. Pulsa y vuelve a intentarlo.","unsupported":"Tu navegador no permite reconocer la voz. Usa Chrome o Edge."};
+const STOP_GRACE=1200, START_TIMEOUT=5000, MAX_LISTEN=12000;
+/* Escucha robusta: nunca se queda colgada.
+   - Si el navegador no avisa de que ha parado, la app termina sola.
+   - Al parar a mano se usa lo que ya se haya oído, aunque no sea definitivo.
+   - Cada escucha es independiente: una antigua no puede bloquear a la nueva. */
+function listen(onInterim){
+  return new Promise((res,rej)=>{
+    if(!SR)return rej("unsupported");
+    abortListen();
+    try{speechSynthesis.cancel()}catch(e){}
+    let r;try{r=new SR()}catch(e){return rej("unsupported")}
+    let finals=[],interim="",err=null,done=false,started=false;
+    const timers=[];
+    const finish=why=>{
+      if(done)return;done=true;timers.forEach(clearTimeout);
+      if(REC&&REC.r===r)REC=null;
+      try{r.onresult=r.onerror=r.onend=r.onstart=r.onaudiostart=r.onspeechend=null}catch(e){}
+      try{r.abort()}catch(e){}
+      const alts=finals.length?finals:(interim.trim()?[interim.trim()]:[]);
+      if(alts.length&&why!=="aborted")res(alts);else rej(why==="aborted"?"aborted":(err||why||"no-speech"));
+    };
+    r.lang="eu-ES";r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
+    r.onstart=r.onaudiostart=()=>{started=true};
+    r.onresult=e=>{
+      started=true;interim="";
+      for(let i=0;i<e.results.length;i++){const x=e.results[i];
+        if(x.isFinal){const a=[];for(let k=0;k<x.length;k++)if(x[k]&&x[k].transcript)a.push(x[k].transcript);if(a.length)finals=a}
+        else if(x[0])interim+=x[0].transcript}
+      onInterim&&onInterim(finals[0]||interim);
+      if(finals.length)finish("final");
+    };
+    r.onerror=e=>{err=e&&e.error||"error";if(err!=="no-speech"||!interim)finish(err)};
+    r.onend=()=>finish("ended");
+    r.onspeechend=()=>{try{r.stop()}catch(e){}};
+    timers.push(setTimeout(()=>{if(!started&&!interim)finish("no-start")},START_TIMEOUT));
+    timers.push(setTimeout(()=>finish(interim?"final":"timeout"),MAX_LISTEN));
+    REC={r,
+      stop(){try{r.stop()}catch(e){}timers.push(setTimeout(()=>finish("stopped"),STOP_GRACE))},
+      abort(){finish("aborted")}};
+    try{r.start()}catch(e){finish("start-failed")}
+  });
+}
+function stopListen(){if(REC)REC.stop()}   // terminar y evaluar lo oído
+function abortListen(){if(REC)REC.abort()} // cancelar sin evaluar
+const isMicErr=e=>e!=="aborted";
+// puntuación palabra a palabra, tolerante con pequeños fallos del reconocedor
+function score(expected,heard){
+  const E=normV(expected).split(" ").filter(Boolean),H=normV(heard).split(" ").filter(Boolean);
+  const hit=E.map(w=>H.some(h=>h===w||lev(h,w)<=Math.max(1,Math.floor(w.length/4))));
+  return {s:hit.filter(Boolean).length/Math.max(1,E.length),hit,E};
+}
+function bestAlt(expected,alts){let b=null;alts.forEach(a=>{const r=score(expected,a);r.text=a;if(!b||r.s>b.s)b=r});return b}
+const colorWords=r=>r.E.map((w,i)=>`<span class="${r.hit[i]?"w-ok":"w-ko"}">${esc(w)}</span>`).join(" ");
+
+/* ================== GENERADOR DE EJERCICIOS ================== */
+function uniqBy(arr,f){const s=new Set();return arr.filter(x=>{const k=f(x);if(s.has(k))return false;s.add(k);return true})}
+function exMC(w,dir,pool){
+  const ans=dir==="eu"?w.es:w.eu, f=x=>dir==="eu"?x.es:x.eu;
+  const cands=uniqBy(shuffle(pool).concat(shuffle(ALLW)).map(f).filter(t=>norm(t)!==norm(ans)),norm).slice(0,3);
+  return {t:"mc",dir,prompt:dir==="eu"?w.eu:w.es,options:shuffle([ans,...cands]),answer:ans,word:w.eu};
+}
+function exType(w){return {t:"type",prompt:w.es,answers:ALLW.filter(x=>norm(x.es)===norm(w.es)).map(x=>x.eu),word:w.eu}}
+function exMatch(pool){
+  const ps=uniqBy(uniqBy(shuffle(pool.length>=5?pool:pool.concat(ALLW)),x=>norm(x.es)),x=>norm(x.eu)).slice(0,5);
+  return {t:"match",pairs:ps,left:shuffle(ps.map((p,i)=>i)),right:shuffle(ps.map((p,i)=>i))};
+}
+function exBuild(s,lang,listen){
+  const target=lang==="eu"?s.eu:s.es, prompt=lang==="eu"?s.es:s.eu;
+  const ans=toks(target), have=new Set(ans.map(norm));
+  const extra=uniqBy(shuffle(ALLS).flatMap(x=>toks(lang==="eu"?x.eu:x.es)).filter(t=>!have.has(norm(t))),norm).slice(0,Math.min(4,2+Math.floor(ans.length/3)));
+  return {t:listen?"listen":"build",lang,prompt,answer:ans,bank:shuffle(ans.concat(extra)),full:target,audio:s.eu};
+}
+const exSpeak=s=>({t:"speak",text:s.eu,es:s.es});
+function weight(w){const s=S.words[w.eu]||{c:0,w:0};return (s.w*2-s.c)+Math.random()*2}
+function addVoice(r,Sn){
+  // con modo voz: se sustituyen algunos ejercicios por "habla" y "escucha"
+  const ss=shuffle(Sn);
+  if(canMic()){r.splice(3,1,exSpeak(ss[0]));r.splice(8,1,exSpeak(ss[1]||ss[0]))}
+  if(S.voice&&canTTS()){const i=r.findIndex((e,k)=>k>3&&e.t==="build"&&e.lang==="eu");if(i>-1)r[i]=exBuild(ss[2]||ss[0],"eu",true)}
+  return r;
+}
+function makeLesson(ui,l){
+  const u=UNITS[ui], W=u.words.map(([eu,es])=>({eu,es,ui})), Sn=u.sent.map(([eu,es])=>({eu,es,ui}));
+  const pool=l===0?W.slice(0,8):l===1?W.slice(Math.max(0,W.length-8)):W;
+  const ss=shuffle(Sn);let si=0;const sn=()=>ss[si++%ss.length];
+  const used=shuffle(pool);let wi=0;const nw=()=>used[wi++%used.length];
+  let r;
+  if(l===0) r=[exMC(nw(),"eu",pool),exMC(nw(),"eu",pool),exMC(nw(),"es",pool),exMC(nw(),"eu",pool),exMatch(pool),exMC(nw(),"es",pool),exMC(nw(),"es",pool),exBuild(sn(),"es"),exBuild(sn(),"eu"),exMC(nw(),"eu",pool)];
+  else if(l===1) r=[exMC(nw(),"es",pool),exMatch(pool),exBuild(sn(),"eu"),exMC(nw(),"es",pool),exBuild(sn(),"es"),exType(nw()),exBuild(sn(),"eu"),exBuild(sn(),"es"),exType(nw()),exBuild(sn(),"eu")];
+  else r=[exType(nw()),exBuild(sn(),"eu"),exMatch(pool),exType(nw()),exBuild(sn(),"eu"),exBuild(sn(),"es"),exType(nw()),exBuild(sn(),"eu"),exMC(nw(),"es",pool),exBuild(sn(),"es")];
+  return addVoice(r,Sn);
+}
+function unlockedUnits(){const s=new Set();Object.keys(S.done).forEach(k=>s.add(+k.split("-")[0]));return [...s].sort((a,b)=>a-b)}
+function makeReview(){
+  const us=unlockedUnits();const W=ALLW.filter(w=>us.includes(w.ui)),Sn=shuffle(ALLS.filter(s=>us.includes(s.ui)));
+  const weak=W.slice().sort((a,b)=>weight(b)-weight(a)).slice(0,10);const g=i=>weak[i%weak.length];
+  const r=[exMC(g(0),"eu",W),exMC(g(1),"es",W),exType(g(2)),exType(g(3)),exMatch(weak.slice(4)),exMC(g(5),"es",W),exType(g(6)),exBuild(Sn[0],"eu"),exBuild(Sn[1]||Sn[0],"es"),exBuild(Sn[2]||Sn[0],"eu")];
+  return addVoice(shuffle(r),Sn);
+}
+
+/* ================== PANTALLAS ================== */
+function topbar(){return `<div class="top"><div class="logo">Euskaraz!</div><div class="stats"><span class="stat fire">🔥 ${S.streak}</span><span class="stat xp">⚡ ${S.xp}</span><span class="stat heart">❤️ ${S.hearts}</span></div></div>`}
+function nav(on){return `<div class="nav"><div><button class="${on==="h"?"on":""}" onclick="home()"><b>🏠</b>Aprender</button><button class="${on==="t"?"on":""}" onclick="talkScreen()"><b>🎙️</b>Hablar</button><button class="${on==="r"?"on":""}" onclick="reviewScreen()"><b>🔁</b>Repaso</button><button class="${on==="p"?"on":""}" onclick="profile()"><b>👤</b>Perfil</button></div></div>`}
+function stopAll(){abortListen();try{speechSynthesis.cancel()}catch(e){}}
+
+function home(){
+  stopAll();regen();fixStreak();L=null;T=null;
+  const tx=S.daily[today()]||0;
+  let h=topbar()+`<div class="wrap"><div class="goal"><div><b>🎯 Objetivo diario</b><span>${Math.min(tx,S.goal)}/${S.goal} XP</span></div><div class="bar gold"><i style="width:${Math.min(100,tx/S.goal*100)}%"></i></div></div>`;
+  let prev=true,idx=0;const zig=[0,50,75,50,0,-50,-75,-50];
+  UNITS.forEach((u,ui)=>{
+    h+=`<div class="unit" style="--c:${u.color}"><div><small>UNIDAD ${ui+1}</small><h2>${u.eu}</h2><p>${u.es}</p></div><button class="guide" onclick="guide(${ui})">📖 Guía</button></div><div class="nodes" style="--c:${u.color}">`;
+    for(let l=0;l<LPU;l++){
+      const done=!!S.done[ui+"-"+l],open=prev,cur=open&&!done;
+      h+=`<div class="nw" style="transform:translateX(${zig[idx%8]}px)">${cur?'<div class="tag">EMPEZAR</div>':""}<button class="node ${done?"done":cur?"cur":open?"":"lock"}" ${open?`onclick="start(${ui},${l})"`:""}>${done?"⭐":open?u.icon:"🔒"}</button></div>`;
+      prev=done;idx++;
+    }
+    h+=`</div>`;
+  });
+  h+=`<p class="muted" style="text-align:center;margin-top:20px">Zorionak! Has llegado al final del camino 🎉</p></div>`+nav("h");
+  app.innerHTML=h;
+  const c=document.querySelector(".node.cur");if(c)c.scrollIntoView({block:"center"});
+}
+
+function guide(ui){
+  const u=UNITS[ui];
+  const m=document.createElement("div");m.className="modal";m.onclick=e=>{if(e.target===m)m.remove()};
+  m.innerHTML=`<div class="sheet"><h2>${u.icon} ${u.eu} · ${u.es}</h2><div class="tip">💡 ${u.tip}</div><h3 style="margin-bottom:6px">Vocabulario</h3><table class="voc">${u.words.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td style="text-align:right">${spk(a)}</td></tr>`).join("")}</table><h3 style="margin-bottom:6px">Frases</h3><table class="voc">${u.sent.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td style="text-align:right">${spk(a)}</td></tr>`).join("")}</table><button class="btn" onclick="this.closest('.modal').remove()">Entendido</button></div>`;
+  document.body.appendChild(m);
+}
+
+function reviewScreen(){
+  stopAll();regen();
+  const ok=unlockedUnits().length>0;
+  const weak=ALLW.filter(w=>S.words[w.eu]&&S.words[w.eu].w>0).sort((a,b)=>S.words[b.eu].w-S.words[a.eu].w).slice(0,6);
+  app.innerHTML=topbar()+`<div class="wrap"><div class="center" style="padding-top:10px"><div class="big">🔁</div><h1 style="color:var(--b)">Repaso</h1><p class="muted">Practica las palabras que más fallas. No gasta vidas y te da <b>+1 ❤️</b> al terminar.</p>
+  ${weak.length?`<div class="card" style="width:100%;text-align:left"><h3>Palabras a reforzar</h3>${weak.map(w=>`<div class="row">${esc(w.eu)}<span>${esc(w.es)}</span></div>`).join("")}</div>`:""}
+  <button class="btn blue" ${ok?"":"disabled"} onclick="startReview()">${ok?"Empezar repaso":"Completa una lección primero"}</button></div></div>`+nav("r");
+}
+
+function voiceBanner(){
+  if(!micOK())return `<div class="banner">🎙️ Tu navegador no permite reconocer la voz. Puedes practicar igual <b>escribiendo</b> las respuestas. Para hablar, usa <b>Chrome</b> o <b>Edge</b> (con internet).</div>`;
+  if(!S.voice)return `<div class="banner">🎙️ El modo voz está desactivado. Actívalo en Perfil para responder hablando.</div>`;
+  return "";
+}
+function talkScreen(){
+  stopAll();regen();L=null;T=null;
+  const un=new Set(unlockedUnits());un.add(0);
+  let h=topbar()+`<div class="wrap"><h1 style="font-size:24px;font-weight:900;margin-bottom:6px">🎙️ Conversación</h1><p class="muted" style="margin-bottom:14px">La oveja te habla en euskera y tú le respondes en voz alta. Te dice si lo has dicho bien. Se desbloquea una conversación por cada unidad que empieces.</p>${voiceBanner()}`;
+  UNITS.forEach((u,ui)=>{
+    const open=un.has(ui)||un.has(ui-1)&&S.done[(ui-1)+"-2"];
+    h+=`<div class="card talkunit" style="${open?"":"opacity:.5"}"><span class="ic">${open?u.icon:"🔒"}</span><div style="flex:1"><b>${u.eu}</b><div class="muted">${u.es} · ${u.talk.length} preguntas ${S.talkDone[ui]?"· ⭐":""}</div></div>${open?`<button class="btn blue sm" style="width:auto" onclick="startTalk(${ui})">Hablar</button>`:""}</div>`;
+  });
+  app.innerHTML=h+`</div>`+nav("t");
+}
+
+function profile(){
+  stopAll();regen();fixStreak();
+  const learned=Object.values(S.words).filter(w=>w.c>0).length,total=UNITS.length*LPU,done=Object.keys(S.done).length;
+  const days=[...Array(7)].map((_,i)=>{const d=dk(Date.now()-(6-i)*864e5);return {d,x:S.daily[d]||0}}),mx=Math.max(S.goal,...days.map(d=>d.x));
+  const wd=["D","L","M","X","J","V","S"];
+  const tog=(k,label,sub)=>`<div class="row"><div>${label}${sub?`<div class="muted">${sub}</div>`:""}</div><button class="sw ${S[k]?"on":""}" onclick="S.${k}=!S.${k};save();profile()"></button></div>`;
+  const vinfo=EUV?"Voz en euskera: "+esc(EUV.name):ESV?"No hay voz en euskera en este dispositivo; se usa una voz en castellano adaptada (aproximada).":"Este dispositivo no tiene voces para leer en voz alta.";
+  app.innerHTML=topbar()+`<div class="wrap">
+  <div class="grid2" style="margin-bottom:14px"><div class="mini"><b>🔥 ${S.streak}</b><small>días de racha</small></div><div class="mini"><b>⚡ ${S.xp}</b><small>XP total</small></div><div class="mini"><b>📚 ${learned}</b><small>palabras aprendidas</small></div><div class="mini"><b>⭐ ${done}/${total}</b><small>lecciones</small></div></div>
+  <div class="card"><h3>Últimos 7 días</h3><div style="display:flex;gap:8px;align-items:flex-end;height:110px">${days.map(d=>`<div style="flex:1;text-align:center"><div style="height:${Math.max(4,d.x/mx*80)}px;background:${d.x>=S.goal?"var(--y)":"var(--b)"};border-radius:6px 6px 2px 2px"></div><small class="muted">${wd[new Date(d.d+"T12:00").getDay()]}</small></div>`).join("")}</div></div>
+  <div class="card"><h3>Objetivo diario</h3><div class="seg">${[10,20,30,50].map(g=>`<button class="${S.goal===g?"on":""}" onclick="S.goal=${g};save();profile()">${g} XP</button>`).join("")}</div></div>
+  <div class="card"><h3>🎙️ Modo voz</h3>
+  ${tog("voice","Ejercicios de hablar y escuchar",micOK()?"Reconocimiento de voz disponible (necesita internet)":"Tu navegador no reconoce voz: solo habrá ejercicios de escucha")}
+  ${tog("sound","Sonidos y voz de la app","")}
+  ${!EUV&&ESV?tog("approx","Usar voz aproximada","Lee el euskera con una voz en castellano"):""}
+  <p class="muted" style="margin:6px 0 10px">${vinfo}</p>
+  <div class="grid2"><button class="btn ghost sm" onclick="speak('Kaixo! Euskara ikasten ari naiz')">🔊 Probar voz</button><button class="btn ghost sm" ${micOK()?"":"disabled"} onclick="testMic(this)">🎙️ Probar micro</button></div>
+  <div id="mictest" class="heard"></div>
+  ${S.micOffUntil>Date.now()?`<p class="muted">Micrófono en pausa durante ${Math.ceil((S.micOffUntil-Date.now())/60000)} min. <a href="#" onclick="S.micOffUntil=0;save();profile();return false">Reactivar</a></p>`:""}
+  </div>
+  <div class="card"><h3>Tu progreso (guardado en este navegador)</h3><p class="muted" style="margin-bottom:10px">Haz una copia para no perderlo si borras los datos del navegador o cambias de dispositivo.</p>
+  <div class="grid2"><button class="btn ghost" onclick="exportData()">⬇️ Exportar</button><button class="btn ghost" onclick="document.getElementById('imp').click()">⬆️ Importar</button></div>
+  <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importData(this)">
+  <button class="btn red" style="margin-top:14px" onclick="resetAll()">Borrar todo el progreso</button></div>
+  </div>`+nav("p");
+}
+function testMic(b){
+  const o=document.getElementById("mictest");
+  if(REC){b.disabled=true;b.textContent="⏳ Comprobando…";stopListen();return}
+  o.textContent="🎙️ Di algo en euskera (ej.: «Kaixo, zer moduz?») y pulsa otra vez para terminar";b.textContent="🔴 Terminar";
+  const done=()=>{b.disabled=false;b.textContent="🎙️ Probar micro"};
+  listen(t=>o.textContent="🎙️ "+t).then(a=>{done();o.innerHTML=`He oído: <b>${esc(a[0])}</b> ✔`}).catch(e=>{done();if(isMicErr(e))o.textContent=MICERR[e]||("Error: "+e)});
+}
+function exportData(){const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="euskaraz-progreso-"+today()+".json";document.body.appendChild(a);a.click();a.remove()}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(typeof d!=="object"||d.xp===undefined)throw 0;S=Object.assign({},DEF,d);save();alert("Progreso importado ✔");profile()}catch(e){alert("Ese archivo no es una copia válida.")}};r.readAsText(f)}
+function resetAll(){if(confirm("¿Seguro? Se borrará todo tu progreso.")){S=JSON.parse(JSON.stringify(DEF));S.heartTs=Date.now();save();home()}}
+
+/* ================== LECCIÓN ================== */
+function start(ui,l){regen();if(S.hearts<=0)return noHearts();L={ui,l,review:false,exs:makeLesson(ui,l),i:0,ok:0,mist:0};L.total=L.exs.length;renderEx()}
+function startReview(){L={review:true,exs:makeReview(),i:0,ok:0,mist:0};L.total=L.exs.length;renderEx()}
+function quit(){if(confirm("¿Salir de la lección? Perderás el progreso de esta lección."))home()}
+
+function renderEx(){
+  stopAll();
+  const e=L.exs[L.i];L.st={sel:null,built:[],matched:[],pk:null,txt:"",checked:false,heard:null,rec:false,err:""};
+  app.innerHTML=`<div class="lhead"><button class="x" onclick="quit()">✕</button><div class="bar"><i style="width:${L.ok/L.total*100}%"></i></div>${L.review?'<span class="stat" style="color:var(--b)">🔁</span>':`<span class="stat heart">❤️ ${S.hearts}</span>`}</div><div class="lbody" id="lb"></div><div class="foot" id="ft"></div>`;
+  draw();
+  if(e.t==="type"){const i=document.getElementById("inp");i&&i.focus()}
+  if(e.t==="mc"&&e.dir==="eu")speak(e.prompt);
+  if(e.t==="build"&&e.lang==="es")speak(e.prompt);
+  if(e.t==="listen")setTimeout(()=>speak(e.audio),250);
+  if(e.t==="speak")speak(e.text);
+}
+function draw(){
+  const e=L.exs[L.i],st=L.st;let h="";
+  if(e.t==="mc"){
+    h=`<h1>${e.dir==="eu"?"¿Qué significa?":"¿Cómo se dice en euskera?"}</h1><div class="bubble"><div class="owl">🐑</div><div class="say">${esc(e.prompt)}</div>${e.dir==="eu"?spk(e.prompt):""}</div><div class="opts">${e.options.map((o,i)=>{let c="";if(st.checked){if(o===e.answer)c="good";else if(st.sel===o)c="bad"}else if(st.sel===o)c="sel";return `<button class="opt ${c}" onclick="selOpt(${i})"><span class="muted" style="margin-right:8px">${i+1}</span>${esc(o)}</button>`}).join("")}</div>`;
+  }else if(e.t==="build"||e.t==="listen"){
+    const head=e.t==="listen"?`<h1>Escribe lo que oyes</h1><div class="bigspk"><button onclick='speak(${esc(JSON.stringify(e.audio))})'>🔊</button><button class="slow" onclick='speak(${esc(JSON.stringify(e.audio))},.55)'>🐢</button></div>`
+      :`<h1>Traduce esta frase</h1><div class="bubble"><div class="owl">🐑</div><div class="say">${esc(e.prompt)}</div>${e.lang==="es"?spk(e.prompt):""}</div>`;
+    h=head+`<div class="ans">${st.built.map((bi,k)=>`<button class="tile" onclick="unTile(${k})">${esc(e.bank[bi])}</button>`).join("")}</div><div class="bank">${e.bank.map((t,i)=>`<button class="tile ${st.built.includes(i)?"used":""}" onclick="addTile(${i})">${esc(t)}</button>`).join("")}</div>`;
+  }else if(e.t==="type"){
+    h=`<h1>Escríbelo en euskera</h1><div class="bubble"><div class="owl">🐑</div><div class="say">${esc(e.prompt)}</div></div><input id="inp" class="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe en euskera…" value="${esc(st.txt)}" ${st.checked?"disabled":""} oninput="L.st.txt=this.value;footCheck()">`;
+  }else if(e.t==="match"){
+    const cell=(side,i)=>{const p=e.pairs[i],m=st.matched.includes(i),sel=st.pk&&st.pk.side===side&&st.pk.i===i;return `<button class="opt ${m?"gone":sel?"sel":""}" id="m${side}${i}" onclick="tapMatch('${side}',${i})">${esc(side==="l"?p.eu:p.es)}</button>`};
+    h=`<h1>Empareja las parejas</h1><div class="match">${e.left.map((li,k)=>cell("l",li)+cell("r",e.right[k])).join("")}</div>`;
+  }else if(e.t==="speak"){
+    const shown=st.heard?colorWords(st.heard):esc(e.text);
+    h=`<h1>Dilo en voz alta</h1><div class="bubble"><div class="owl">🐑</div><div class="say">${shown}<div class="muted" style="margin-top:4px">${esc(e.es)}</div></div>${spk(e.text)}</div>
+    <button class="mic ${st.rec&&!st.stopping?"on":""}" onclick="micEx()" ${st.checked||st.stopping?"disabled":""}>${st.stopping?"⏳ Comprobando…":st.rec?"🔴 Te escucho… pulsa para terminar":"🎙️ Pulsa y habla"}</button>
+    <div class="heard" id="heard">${st.err?esc(st.err):st.heard?"He oído: «"+esc(st.heard.text)+"»":""}</div>
+    ${st.checked?"":`<button class="skip" onclick="skipMic()">No puedo hablar ahora</button>`}`;
+  }
+  document.getElementById("lb").innerHTML=h;
+  if(!st.checked)footCheck();
+}
+function footCheck(){
+  const e=L.exs[L.i],st=L.st,ft=document.getElementById("ft");if(!ft||st.checked)return;
+  if(e.t==="match"||e.t==="speak"){ft.className="foot";ft.innerHTML=`<div class="in"><button class="btn" disabled>Comprobar</button></div>`;return}
+  const ready=e.t==="mc"?st.sel!==null:(e.t==="build"||e.t==="listen")?st.built.length>0:st.txt.trim().length>0;
+  const b=ft.querySelector("button");
+  if(b&&b.dataset.k==="chk"){b.disabled=!ready;return}
+  ft.className="foot";ft.innerHTML=`<div class="in"><button class="btn" data-k="chk" ${ready?"":"disabled"} onclick="check()">Comprobar</button></div>`;
+}
+function selOpt(i){if(L.st.checked)return;const e=L.exs[L.i];L.st.sel=e.options[i];if(e.dir==="es")speak(e.options[i]);draw()}
+function addTile(i){if(L.st.checked)return;const e=L.exs[L.i];L.st.built.push(i);if(e.lang==="eu"&&e.t==="build")speak(e.bank[i]);draw()}
+function unTile(k){if(L.st.checked)return;L.st.built.splice(k,1);draw()}
+function tapMatch(side,i){
+  const e=L.exs[L.i],st=L.st;if(st.checked||st.matched.includes(i))return;
+  if(side==="l")speak(e.pairs[i].eu);
+  if(!st.pk||st.pk.side===side){st.pk={side,i};draw();return}
+  if(st.pk.i===i){st.matched.push(i);st.pk=null;mark(e.pairs[i].eu,true);beep(true);draw();
+    if(st.matched.length===e.pairs.length)setTimeout(()=>result(true,"",""),250)}
+  else{const a=document.getElementById("m"+st.pk.side+st.pk.i),b=document.getElementById("m"+side+i);[a,b].forEach(x=>x&&x.classList.add("bad"));
+    mark(e.pairs[side==="l"?i:st.pk.i].eu,false);beep(false);st.pk=null;setTimeout(draw,450)}
+}
+function mark(eu,ok){const w=S.words[eu]||(S.words[eu]={c:0,w:0});ok?w.c++:w.w++;w.t=Date.now()}
+function markSentence(text,ok){const t=normV(text).split(" ");ALLW.forEach(w=>{if(!w.eu.includes(" ")&&t.includes(norm(w.eu)))mark(w.eu,ok)})}
+
+/* ejercicio de hablar */
+function micEx(){
+  const e=L.exs[L.i],st=L.st;if(st.checked||st.stopping)return;
+  if(st.rec){st.stopping=true;draw();stopListen();return}
+  st.rec=true;st.stopping=false;st.err="";st.heard=null;draw();
+  st.lid=(st.lid||0)+1;const id=st.lid;
+  const live=()=>L&&L.st===st&&L.exs[L.i]===e&&st.lid===id;
+  listen(t=>{if(!live())return;const o=document.getElementById("heard");if(o)o.textContent="🎙️ "+t}).then(alts=>{
+    if(!live())return;
+    st.rec=st.stopping=false;const b=bestAlt(e.text,alts);st.heard=b;draw();
+    if(b.s>=0.75){markSentence(e.text,true);result(true,"",b.s<1?"Se te ha entendido casi todo. Repasa las palabras en rojo.":"")}
+    else speakFail(b);
+  }).catch(err=>{
+    if(!live())return;
+    st.rec=st.stopping=false;if(!isMicErr(err)){draw();return}
+    st.err=MICERR[err]||"No he podido escucharte ("+err+").";
+    if(err==="language-not-supported"||err==="service-not-allowed"||err==="unsupported"){st.err+=" He desactivado los ejercicios de hablar.";S.voice=false;save()}
+    draw();
+  });
+}
+function speakFail(b){
+  const ft=document.getElementById("ft");beep(false);
+  ft.className="foot ko";ft.innerHTML=`<div class="in"><h3>Casi… inténtalo otra vez</h3><p>Escucha y repite: ${esc(L.exs[L.i].text)}</p><div class="two"><button class="btn ghost" onclick="L.st.heard=null;draw();speak(L.exs[L.i].text)">🔊 Escuchar</button><button class="btn red" onclick="micEx()">🎙️ Repetir</button></div><button class="skip" onclick="markSentence(L.exs[L.i].text,false);skipEx()">Saltar</button></div>`;
+}
+function skipEx(){L.st.checked=true;L.ok++;next()}
+function skipMic(){S.micOffUntil=Date.now()+15*60000;save();abortListen();L.st.rec=L.st.stopping=false;
+  // quita el resto de ejercicios de hablar de esta lección
+  for(let k=L.exs.length-1;k>L.i;k--)if(L.exs[k].t==="speak"){L.exs.splice(k,1);L.total--}
+  L.total--;L.exs.splice(L.i,1);L.i--;next()}
+
+function check(){
+  const e=L.exs[L.i],st=L.st;if(st.checked)return;let ok=false,note="",sol="";
+  if(e.t==="mc"){ok=st.sel===e.answer;sol=e.answer;mark(e.word,ok)}
+  else if(e.t==="build"||e.t==="listen"){ok=norm(st.built.map(i=>e.bank[i]).join(" "))===norm(e.answer.join(" "));sol=e.full;if(e.lang==="eu")markSentence(e.full,ok);if(e.t==="listen")note=e.full+" = "+e.prompt}
+  else if(e.t==="type"){const g=norm(st.txt);sol=e.answers[0];
+    if(e.answers.some(a=>norm(a)===g))ok=true;
+    else{const near=e.answers.find(a=>norm(a).length>3&&lev(norm(a),g)===1);if(near){ok=true;note="Casi perfecto, fíjate: "+near}}
+    mark(e.word,ok)}
+  result(ok,sol,note);
+}
+function result(ok,sol,note){
+  const e=L.exs[L.i];L.st.checked=true;L.st.rec=false;
+  if(ok)L.ok++;else{L.mist++;L.exs.push(e);if(!L.review){if(S.hearts>=MAXH)S.heartTs=Date.now();S.hearts=Math.max(0,S.hearts-1)}}
+  save();beep(ok);if(e.t!=="match")draw();
+  const praise=pick(PRAISE);
+  if(S.voice){if(ok)setTimeout(()=>speak(praise),250);else if(!(e.t==="build"&&e.lang==="es"))setTimeout(()=>speak(sol),250)}
+  const ft=document.getElementById("ft");ft.className="foot "+(ok?"ok":"ko");
+  ft.innerHTML=`<div class="in"><h3>${ok?praise:"Solución correcta:"}</h3>${ok?(note?`<div class="note">${esc(note)}</div>`:'<div style="height:8px"></div>'):`<p>${esc(sol)}</p>`}<button class="btn ${ok?"":"red"}" data-k="next" onclick="next()">Continuar</button></div>`;
+  const hs=document.querySelector(".lhead .heart");if(hs)hs.textContent="❤️ "+S.hearts;
+  document.querySelector(".lhead .bar i").style.width=(L.ok/L.total*100)+"%";
+}
+function next(){
+  if(!L.review&&S.hearts<=0)return noHearts(true);
+  L.i++;if(L.i>=L.exs.length)finish();else renderEx();
+}
+function finish(){
+  stopAll();
+  const perfect=L.mist===0,xp=L.review?8:10+(perfect?5:0);
+  const before=S.daily[today()]||0;addXP(xp);
+  if(L.review)S.hearts=Math.min(MAXH,S.hearts+1);else S.done[L.ui+"-"+L.l]=true;
+  save();
+  const acc=Math.round(L.total/(L.total+L.mist)*100),goalHit=before<S.goal&&before+xp>=S.goal;
+  app.innerHTML=`<div class="center"><div class="big">${perfect?"🏆":"🎉"}</div><h1>${L.review?"Repaso completado!":"Ikasgaia osatuta!"}</h1><p class="muted">${L.review?"+1 ❤️ recuperada":perfect?"¡Lección perfecta, sin fallos!":"¡Lección completada!"}</p>
+  <div class="boxes"><div class="box" style="--c:var(--y)"><small>XP</small><b>⚡ ${xp}</b></div><div class="box" style="--c:var(--g)"><small>PRECISIÓN</small><b>🎯 ${acc}%</b></div><div class="box" style="--c:#ff9600"><small>RACHA</small><b>🔥 ${S.streak}</b></div></div>
+  ${goalHit?'<p style="font-weight:900;color:var(--yd)">🎯 ¡Objetivo diario cumplido!</p>':""}
+  <div style="width:100%;margin-top:10px"><button class="btn" data-k="next" onclick="home()">Continuar</button></div></div>`;
+  beep(true);if(S.voice)speak(perfect?"Bikain!":"Oso ondo!");
+}
+function noHearts(lost){
+  regen();
+  app.innerHTML=`<div class="center"><div class="big">💔</div><h1 style="color:var(--r)">Te has quedado sin vidas</h1><p class="muted">${lost?"Esta lección no cuenta. ":""}Recuperas 1 ❤️ cada 20 min (la próxima en ~${nextHeartMin()} min).<br>O haz un repaso o una conversación: no gastan vidas.</p>
+  <div style="width:100%;display:grid;gap:12px">${unlockedUnits().length?'<button class="btn blue" onclick="startReview()">Hacer repaso (+1 ❤️)</button>':""}<button class="btn ghost" onclick="home()">Volver</button></div></div>`;
+}
+
+/* ================== CONVERSACIÓN ================== */
+function startTalk(ui){T={ui,i:0,ok:0,log:[],tr:false,rec:false,typing:!canMic(),answered:false};renderTalk(true)}
+function talkEval(turn,heard){
+  const h=normV(heard);
+  if(turn.re&&new RegExp(turn.re).test(h))return {ok:true};
+  let best=null;(turn.ex||[]).forEach(x=>{const r=score(x,heard);const extra=h.split(" ").length-r.E.length;r.s-=Math.max(0,extra-2)*.1;if(!best||r.s>best.s)best=r});
+  return {ok:!!best&&best.s>=0.75,best};
+}
+function renderTalk(ask){
+  const u=UNITS[T.ui],turn=u.talk[T.i];
+  let h=`<div class="lhead"><button class="x" onclick="abortListen();T=null;talkScreen()">✕</button><div class="bar"><i style="width:${T.i/u.talk.length*100}%"></i></div><span class="stat" style="color:var(--b)">🎙️</span></div><div class="chat" id="chat">`;
+  h+=`<div class="muted" style="text-align:center;margin-bottom:4px">${u.icon} ${u.eu} · responde en euskera</div>`;
+  T.log.forEach(m=>h+=m);
+  if(turn&&!T.answered)h+=`<div class="msg bot">🐑 ${esc(turn.q)} ${spk(turn.q)}${T.tr?`<small>${esc(turn.es||"")}</small>`:`<button class="tr" onclick="T.tr=true;renderTalk()">Ver traducción</button>`}</div>`;
+  h+=`</div><div class="foot" id="ft"><div class="in">`;
+  if(turn&&!T.answered){
+    h+=`<div class="muted" style="margin-bottom:10px">💡 Pista: ${esc(turn.hint)}</div><div class="heard" id="heard" style="margin-top:0">${T.err?esc(T.err):""}</div>`;
+    if(T.typing)h+=`<div style="display:flex;gap:8px"><input id="tinp" class="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe tu respuesta…" onkeydown="if(event.key==='Enter'){event.stopPropagation();talkType()}"><button class="btn blue" style="width:auto" onclick="talkType()">➤</button></div>${canMic()?`<button class="skip" onclick="T.typing=false;renderTalk()">🎙️ Prefiero hablar</button>`:""}`;
+    else h+=`<button class="mic ${T.rec&&!T.stopping?"on":""}" style="margin-top:0" onclick="talkMic()" ${T.stopping?"disabled":""}>${T.stopping?"⏳ Comprobando…":T.rec?"🔴 Te escucho… pulsa para terminar":"🎙️ Pulsa y responde"}</button><button class="skip" onclick="abortListen();T.typing=true;T.rec=T.stopping=false;T.err='';renderTalk()">⌨️ Prefiero escribir</button>`;
+  }else if(turn&&T.answered){
+    h+=T.answered.ok?`<button class="btn" data-k="next" onclick="talkNext()">Continuar</button>`
+      :`<div class="two"><button class="btn ghost" onclick="T.answered=false;T.err='';T.log.pop();T.log.pop();renderTalk()">↺ Repetir</button><button class="btn red" data-k="next" onclick="talkNext()">Siguiente</button></div>`;
+  }
+  h+=`</div></div>`;
+  app.innerHTML=h;
+  const c=document.getElementById("chat");window.scrollTo(0,document.body.scrollHeight);
+  if(T.typing&&!T.answered){const i=document.getElementById("tinp");i&&i.focus()}
+  if(ask&&turn)speak(turn.q);
+}
+function talkMic(){
+  if(!T||T.answered||T.stopping)return;
+  if(T.rec){T.stopping=true;renderTalk();stopListen();return}
+  T.rec=true;T.stopping=false;T.err="";renderTalk();
+  const t0=T,i0=T.i;T.lid=(T.lid||0)+1;const id=T.lid;
+  const live=()=>T===t0&&T.i===i0&&T.lid===id&&!T.answered;
+  listen(t=>{if(!live())return;const o=document.getElementById("heard");if(o)o.textContent="🎙️ "+t}).then(alts=>{
+    if(!live())return;T.rec=T.stopping=false;
+    const turn=UNITS[T.ui].talk[T.i];let res=null,txt=alts[0];
+    for(const a of alts){const r=talkEval(turn,a);if(r.ok){res=r;txt=a;break}if(!res)res=r}
+    talkAnswer(txt,res);
+  }).catch(err=>{
+    if(!live())return;T.rec=T.stopping=false;
+    if(isMicErr(err)){T.err=MICERR[err]||"No he podido escucharte ("+err+").";
+      if(["language-not-supported","service-not-allowed","not-allowed","unsupported","no-start","audio-capture"].includes(err)){T.typing=true;T.err+=" Puedes responder escribiendo."}}
+    renderTalk();
+  });
+}
+function talkType(){const i=document.getElementById("tinp");const v=i&&i.value.trim();if(!v)return;talkAnswer(v,talkEval(UNITS[T.ui].talk[T.i],v))}
+function talkAnswer(txt,res){
+  const turn=UNITS[T.ui].talk[T.i];
+  T.log.push(`<div class="msg bot">🐑 ${esc(turn.q)}${T.tr?`<small>${esc(turn.es||"")}</small>`:""}</div>`);
+  T.log.push(`<div class="msg me ${res.ok?"ok":"ko"}">${esc(txt)} ${res.ok?"✓":"✗"}${!res.ok?`<small>Podrías decir: «${esc(cap((turn.ex&&turn.ex[0])||turn.hint))}»</small>`:""}</div>`);
+  T.answered=res;T.tr=false;if(res.ok)T.ok++;beep(res.ok);markSentence(txt,res.ok);
+  renderTalk();
+  const p=pick(PRAISE);
+  setTimeout(()=>speak(res.ok?p:(turn.ex&&turn.ex[0])||""),250);
+}
+function talkNext(){
+  T.answered=false;T.err="";T.i++;
+  const u=UNITS[T.ui];
+  if(T.i<u.talk.length)return renderTalk(true);
+  const xp=5+T.ok*2;addXP(xp);if(T.ok===u.talk.length)S.talkDone[T.ui]=true;save();
+  const ok=T.ok,n=u.talk.length;T=null;
+  app.innerHTML=`<div class="center"><div class="big">${ok===n?"🗣️":"👏"}</div><h1>Elkarrizketa amaituta!</h1><p class="muted">Conversación terminada: ${ok} de ${n} respuestas bien.</p>
+  <div class="boxes"><div class="box" style="--c:var(--y)"><small>XP</small><b>⚡ ${xp}</b></div><div class="box" style="--c:#ff9600"><small>RACHA</small><b>🔥 ${S.streak}</b></div></div>
+  <div style="width:100%;display:grid;gap:12px;margin-top:10px"><button class="btn" data-k="next" onclick="talkScreen()">Continuar</button></div></div>`;
+  beep(true);speak(ok===n?"Bikain!":"Oso ondo!");
+}
+
+/* teclado: Enter para comprobar/continuar, 1-4 para opciones */
+document.addEventListener("keydown",ev=>{
+  if(document.querySelector(".modal"))return;
+  if(ev.key==="Enter"){const b=document.querySelector('[data-k="next"]')||document.querySelector('[data-k="chk"]:not([disabled])');if(b){ev.preventDefault();b.click()}}
+  else if(L&&L.st&&!L.st.checked&&L.exs[L.i].t==="mc"&&/^[1-4]$/.test(ev.key))selOpt(+ev.key-1);
+});
+home();
+</script>
+</body>
+</html>
